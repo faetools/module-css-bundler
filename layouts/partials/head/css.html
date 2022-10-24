@@ -1,0 +1,134 @@
+<!--
+	This partial will bundle all css, sass, and scss files into one minified file.
+
+	It will collect all style files with an additional .tpl suffix and execute them as templates with the site as input.
+
+	In `assets/config`, you may put any configuration files that will be prepended to each style file before resources.ToCSS is called, so you can define colors, values etc. there.
+
+	It checks your site.Params.shortcodes to see if you have style files in any folders corresponding to your shortcode. If so, it will either add it to the bundle (if used in more than one of the pages) or in the one page it is used.
+
+	Note:
+	- If you care about order: We will start with the config files and then go alphabetically. So you can name your files accordingly so they are in the order you desire.
+	- We don't need to worry about Google Fonts because we are using postcss-font-magician.
+-->
+
+<!-- Initialize a scratch and all media types -->
+{{ $scr := newScratch }}
+{{ $media := slice "main" "tablet" "desktop" "print" }}
+
+
+{{/*  TODO loop over site.Params.shortcodes and only use the css if at least one page uses it */}}
+{{/*  {{ warnf "%s" site.Params.shortcodes }}  */}}
+
+<!-- Start with config files -->
+{{ range $ext := slice "css" "scss" "sass" }}
+	{{- with resources.Match (printf "config/*.%s.tpl" $ext) -}}
+		{{ $name := printf "config.%s" $ext }}
+
+		<!-- Execute as template so we can load style options. -->
+		{{ $config := . | resources.Concat $name | resources.ExecuteAsTemplate $name site }}
+
+		<!-- Save to scratch. -->
+		{{ $scr.Set $name $config }}
+	{{ else }}
+		{{- with resources.Match (printf "config/*.%s" $ext) -}}
+		{{ $name := printf "config.%s" $ext }}
+
+		<!-- Save to scratch. -->
+		{{ $scr.Set $name $config }}
+		{{ end }}
+	{{ end }}
+{{ end }}
+
+<!-- Initialize slices -->
+{{ range $medium := $media }}
+	{{ $scr.Set . slice }}
+{{ end }}
+
+<!-- Append all immediate files in folder "assets" to main. -->
+{{ $scr.Add "main" (resources.Match "*.{css,scss,sass}{,.tpl}") -}}
+
+<!-- Append all files in assets or respective folders (css, scss, sass). -->
+{{ range $medium := $media }}
+	{{  $scr.Add $medium (resources.Match (printf "{css,scss,sass}/%s/**.{css,scss,sass}" $medium)) -}}
+{{ end }}
+
+<!-- Convert all files to CSS. -->
+{{ range $medium := $media }}
+	<!-- Initialize the bundle collection. -->
+	{{ $all_css := print $medium "-css" }}
+	{{ $scr.Set $all_css slice }}
+
+	{{ range $scr.Get $medium }}
+		{{ $name := .RelPermalink }}
+		{{ $style := . }}
+
+		{{ if eq ".tpl" (path.Ext $name) }}
+			<!-- Execute as template so we can load style options. -->
+			{{ $name = . | strings.TrimSuffix ".tpl" }}
+			{{ $style = . | resources.ExecuteAsTemplate $name site }}
+		{{ end }}
+
+		<!-- Get the respective config. -->
+		{{ $configName := printf "config.%s" (index .MediaType.Suffixes 0) }}
+		{{ $config := $scr.Get $configName }}
+
+		<!-- Prepend the config. -->
+		{{ if $config }}
+			{{ $style = slice $config $style | resources.Concat .RelPermalink }}
+		{{ end }}
+
+		<!-- Turn result into CSS. -->
+		{{ $css := $style | resources.ToCSS }}
+
+		<!--
+			Check if conversion was successfull.
+			It's not possible to check $css.ResourceType since it does not change even after applying ToCSS when it goes wrong.
+		-->
+		{{ if eq (path.Ext $css.RelPermalink) ".css" }}
+			{{ $scr.Add $all_css $css }}
+		{{ else }}
+			{{ errorf "there was an error converting %s to css, you probably don't have the extended version of Hugo or the file is faulty" . }}
+		{{ end }}
+	{{ end }}
+
+    <!-- Bundle all CSS -->
+	{{ with ($scr.Get $all_css) }}
+		{{ $bundle := . | resources.Concat (print (first 1 $medium) ".css") }}
+
+		<!-- Check if we actually have content. -->
+		{{ if ne (len $bundle.Content) 0 }}
+
+			<!-- Optimize CSS as much as possible in production. -->
+			{{ if hugo.IsProduction }}
+				{{ $bundle = $bundle | resources.PostCSS }}
+			{{ end }}
+
+		{{ end }}
+
+		<!-- Check if CSS was fully purged, only minify and set in scratch if not. -->
+		{{ if and $bundle (gt (len $bundle.Content) 0) }}
+			{{ $bundle = $bundle | minify | resources.Fingerprint "md5" }}
+			{{ $scr.Set (print $medium "-bundle") $bundle }}
+		{{ end }}
+	{{ end }}
+{{ end }}
+
+<!-- Connect the stylesheet, separate links for main, tablet, and desktop. -->
+{{ with $scr.Get "main-bundle" }}
+	<link rel="stylesheet"{{ if $scr.Get "print-bundle" }} media="screen"{{ end }} href="{{ .RelPermalink }}">
+{{ end }}
+
+{{ with $scr.Get "tablet-bundle" }}
+	{{ $min := $.Site.Params.Style.MinTablet | default "600px" }}
+	<link rel="stylesheet" media="screen and (min-width: {{ $min }})" href="{{ .RelPermalink }}">
+{{ end }}
+
+{{ with $scr.Get "desktop-bundle" }}
+	{{ $min := $.Site.Params.Style.MinDesktop | default "900px" }}
+	<link rel="stylesheet"  media="screen and (min-width: {{ $min }})" href="{{ .RelPermalink }}">
+{{ end }}
+
+{{ with $scr.Get "print-bundle" }}
+	<link rel="stylesheet" media="print" href="{{ .RelPermalink }}">
+{{ end }}
