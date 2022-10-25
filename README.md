@@ -10,3 +10,5 @@ npm install postcss-font-magician
 npm install cssnano
 npm install cssnano-preset-advanced
 ```
+
+Every site using this must run this script before building.
