@@ -2,5 +2,5 @@ title: Example CSS Bundler Site
 module:
   imports:
     - path: github.com/faetools/module-css-bundler
-params:
-  _merge: deep
+build:
+  writeStats: true
