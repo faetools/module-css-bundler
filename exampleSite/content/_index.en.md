@@ -4,4 +4,4 @@ title: The Home Page
 
 Hello world!
 
-This is a {{< myshortcode >}}red word{{< /myshortcode >}}.
+This {{< myshortcode >}}is{{< /myshortcode >}} a {{< myshortcode >}}red word{{< /myshortcode >}}.
