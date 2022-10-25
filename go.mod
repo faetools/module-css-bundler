@@ -1,3 +1,3 @@
-module github.com/faetools/module-color
+module github.com/faetools/module-css-bundler
 
 go 1.19
