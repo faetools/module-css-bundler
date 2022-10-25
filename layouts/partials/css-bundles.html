@@ -40,7 +40,7 @@
 <!-- Must contain a style file. -->
 {{ range resources.Match "**.{css,scss,sass}{,.tpl}" }}
 	<!-- Get top folder or one directly under a folder named after a style type. -->
-	{{ range findRE "^/(css/|scss/|sass/|)([^/]*)/" .RelPermalink }}
+	{{ range findRE "^/(css/|scss/|sass/|shortcodes/|)([^/]*)/" .RelPermalink }}
 		{{ $dirs = $dirs | append (replaceRE "^(/css|/scss|/sass|)/(.*)/" "$2" .) }}
 	{{ end }}
 {{ end }}
@@ -57,12 +57,12 @@
 	{{ if eq $numUses 1 }}
 		{{ $singleUseShortcodes = $singleUseShortcodes | append $sc }}
 	{{ else if gt $numUses 1 }}
-		{{ $shortcodes = $shortcodes | append (print $sc "/") }}
+		{{ $shortcodes = $shortcodes | append (printf "%s/,shortcodes/%s/" $sc $sc) }}
 	{{ end }}
 {{ end }}
 
 <!-- Add empty string for styles not related to a shortcode. -->
-{{ $shortcodes = $shortcodes | append  "" }}
+{{ $shortcodes = $shortcodes | append "" }}
 
 <!-- Construct pattern of how the top folder(s) will look like. -->
 {{ $top := printf "{css/,scss/,sass/,}{%s}" (delimit $shortcodes ",") }}
@@ -73,7 +73,7 @@
 {{ end }}
 
 {{ range $sc := $singleUseShortcodes }}
-	{{ $scFiles := resources.Match (printf "{css/,scss/,sass/,}%s/*.{css,scss,sass}{,.tpl}" $sc) }}
+	{{ $scFiles := resources.Match (printf "{css/,scss/,sass/,}{%s/,shortcodes/%s/}*.{css,scss,sass}{,.tpl}" $sc $sc) }}
 
 	{{ with $scFiles }}
 		{{ $scr.Add (print "main-" $sc) $scFiles -}}
@@ -87,7 +87,7 @@
 	{{ end }}
 
 	{{ range $sc := $singleUseShortcodes }}
-		{{ $scFiles := resources.Match (printf "{css/,scss/,sass/,}%s/%s/*.{css,scss,sass}{,.tpl}" $sc $medium) }}
+		{{ $scFiles := resources.Match (printf "{css/,scss/,sass/,}{%s/,shortcodes/%s/}%s/*.{css,scss,sass}{,.tpl}" $sc $sc $medium) }}
 
 		{{ with $scFiles }}
 			{{ $scr.Add (print $medium "-" $sc) . -}}
@@ -142,8 +142,7 @@
 	<!-- Check if we actually have content. -->
 	{{ if ne (len $bundle.Content) 0 }}
 		<!-- Optimize CSS as much as possible in production. -->
-		{{/*  npm install postcss-cli  */}}
-		{{ if or true hugo.IsProduction }}
+		{{ if hugo.IsProduction }}
 			{{ $bundle = $bundle | resources.PostCSS }}
 		{{ end }}
 	{{ end }}
