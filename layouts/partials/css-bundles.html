@@ -16,12 +16,11 @@
 {{ $collections := newScratch }}
 {{ $configs := newScratch }}
 {{ $media := slice "main" "tablet" "desktop" "print" }}
-{{ $lang := .Lang }}
 
 <!-- Start with config files -->
 {{ range $ext := slice "css" "scss" "sass" }}
 	{{- with resources.Match (printf "{%s/,}config/*.%s.tpl" $ext $ext) -}}
-		{{ $path := printf "config.%s.%s" $lang $ext }}
+		{{ $path := printf "config.%s" $ext }}
 
 		<!-- Execute as template so we can load style options. -->
 		{{ $config := . | resources.Concat $path | resources.ExecuteAsTemplate $path site }}
