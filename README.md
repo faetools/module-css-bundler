@@ -4,7 +4,7 @@ The npm modules were installed using this script:
 
 ```bash
 npm install postcss-cli
-npm install postcss postcss-css-variables --save-dev
+npm install postcss-css-variables
 npm install @fullhuman/postcss-purgecss
 npm install postcss-font-magician
 npm install cssnano

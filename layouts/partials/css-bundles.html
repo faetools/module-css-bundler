@@ -48,11 +48,16 @@
 <!-- Check how often a supposed shortcode is used. -->
 {{ $shortcodes := slice }}
 {{ $singleUseShortcodes := slice }}
+{{ $texUsed := false }}
 {{ range $sc := uniq $dirs }}
 	{{ $numUses := 0 }}
 	{{ range site.Pages }}{{ if .HasShortcode $sc }}
 		{{ $numUses = add $numUses 1 }}
 	{{ end }}{{ end }}
+
+	{{ if and (eq $sc "tex") (gt $numUses 0) }}
+		{{ $texUsed = true }}
+	{{ end }}
 
 	{{ if eq $numUses 1 }}
 		{{ $singleUseShortcodes = $singleUseShortcodes | append $sc }}
@@ -165,7 +170,11 @@
 	{{ if ne (len $bundle.Content) 0 }}
 		<!-- Optimize CSS as much as possible in production. -->
 		{{ if hugo.IsProduction }}
-			{{ $bundle = $bundle | resources.PostCSS }}
+			{{ $options := dict }}
+			{{ if $texUsed }}
+				{{ $options = dict "config" "tex/postcss.config.js" }}
+			{{ end }}
+			{{ $bundle = $bundle | resources.PostCSS $options }}
 		{{ end }}
 	{{ end }}
 
