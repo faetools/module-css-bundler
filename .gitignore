@@ -27,8 +27,10 @@ dist/
 # macOS files
 *.DS_Store
 
+public/
+resources/
 exampleSite/public/
 exampleSite/resources/
 exampleSite/node_modules/
-node_modules/
+exampleSite/_vendor/
 **/.hugo_build.lock
