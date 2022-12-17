@@ -187,19 +187,30 @@
 
 		<!-- Get all URLs contained in the bundle. -->
 		{{ $urls := slice }}
-		{{ range findRE "url\\(([^)]+)\\)" $bundle.Content }}
+		{{ range findRE "url\\(([^')]+)\\)" $bundle.Content }}
 			{{ $url := . |
 				strings.TrimPrefix "url(" |
 				strings.TrimSuffix ")" }}
 
 			{{ $asset := resources.Get (relURL $url) }}
 			{{ with $asset }}
+				{{/* Explicitly publish the resource so we can reference it in the css. */}}
 				{{ .Publish }}
 				{{ $url = relURL $url }}
 			{{ else }}
-				{{ $asset = resources.GetRemote $url }}
-				{{ with $asset.Err }}
-					{{ errorf "getting %s: %v" $url . }}
+				{{ $u := urls.Parse $url }}
+				{{ $ext := path.Ext $u.Path }}
+				{{/*
+					We have to exclude certain media types that Hugo does not know
+					until this is resolved: https://github.com/gohugoio/hugo/issues/10286
+				*/}}
+				{{ $blacklist := slice ".eot" ".woff" ".woff2" }}
+
+				{{ if and $u.Host (not (in $blacklist $ext)) }}
+					{{ $asset = resources.GetRemote $url }}
+					{{ with $asset.Err }}
+						{{ errorf "getting %s: %v" $url . }}
+					{{ end }}
 				{{ end }}
 			{{ end }}
 
