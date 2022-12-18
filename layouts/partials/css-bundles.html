@@ -12,10 +12,11 @@
 	- We don't need to worry about Google Fonts because we are using postcss-font-magician.
 -->
 
-<!-- Initialize a scratches, all media types and the language. -->
+<!-- Initialize scratches, media types, flag. -->
 {{ $collections := newScratch }}
 {{ $configs := newScratch }}
 {{ $media := slice "main" "tablet" "desktop" "print" }}
+{{ $hasTemplates := false }}
 
 <!-- Start with config files -->
 {{ range $ext := slice "css" "scss" "sass" }}
@@ -24,6 +25,7 @@
 
 		<!-- Execute as template so we can load style options. -->
 		{{ $config := . | resources.Concat $path | resources.ExecuteAsTemplate $path site }}
+		{{ $hasTemplates = true }}
 
 		<!-- Save to scratch. -->
 		{{ $configs.Set (print "." $ext) $config }}
@@ -131,9 +133,17 @@
 		{{ $style := . }}
 
 		{{ if eq ".tpl" (path.Ext $path) }}
-			<!-- Execute as template so we can load style options. -->
+			<!--
+				Transform foo.css.tpl into foo-en.css.
+				This ensures the template is execute once per website.
+			-->
 			{{ $path = $path | strings.TrimSuffix ".tpl" }}
+			{{ $ext := path.Ext $path }}
+			{{ $path = printf "%s-%s%s" (strings.TrimSuffix $ext $path) site.Language $ext }}
+
+			<!-- Execute as template so we can load style options. -->
 			{{ $style = $style | resources.ExecuteAsTemplate $path site }}
+			{{ $hasTemplates = true }}
 		{{ end }}
 
 		<!-- Prepend the config related to the file type. -->
@@ -149,7 +159,6 @@
 			Check if conversion was successfull.
 			It's not possible to check $css.ResourceType since it does not change even after applying ToCSS when it goes wrong.
 		-->
-
 		{{ if eq (path.Ext $css.Key) ".css" }}
 			{{ $converted.Add $key $css }}
 		{{ else }}
@@ -163,7 +172,12 @@
 <!-- Bundle all CSS files. -->
 {{ range $key, $files := $converted.Values }}
 	<!-- Construct a short bundle name. -->
-	{{ $bundleName := replaceRE "^(.)[^-]+(.*)$" "$1$2.css" $key }}
+	{{ $bundleNameFormat := "$1$2.css" }}
+	{{ if $hasTemplates }}
+		{{ $bundleNameFormat = printf "$1.%s$2.css" site.Language }}
+	{{ end }}
+
+	{{ $bundleName := replaceRE "^(.)[^-]+(.*)$" $bundleNameFormat $key }}
 	{{ $bundle := . | resources.Concat $bundleName }}
 
 	<!-- Check if we actually have content. -->
