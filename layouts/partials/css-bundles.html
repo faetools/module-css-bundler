@@ -20,7 +20,7 @@
 
 <!-- Start with config files -->
 {{ range $ext := slice "css" "scss" "sass" }}
-	{{- with resources.Match (printf "{css/,%s/,}config/*.%s.tpl" $ext $ext) -}}
+	{{- with resources.Match (printf "{%s/,css/,}config/*.%s.tpl" $ext $ext) -}}
 		{{ $path := printf "config.%s" $ext }}
 
 		<!-- Execute as template so we can load style options. -->
@@ -148,7 +148,12 @@
 
 		<!-- Prepend the config related to the file type. -->
 		{{ with $configs.Get (path.Ext $path) }}
-			{{ $style = slice . $style | resources.Concat $path }}
+			{{ if eq $style.MediaType .MediaType }}
+				{{ $style = slice . $style | resources.Concat $path }}
+			{{ else }}
+				{{/* Prevent the error "Concat must be of the same Media Type" */}}
+				{{ $style = print .Content $style.Content | resources.FromString $path }}
+			{{ end }}
 		{{ end }}
 
 		<!-- Turn result into CSS. -->
