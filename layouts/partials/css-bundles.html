@@ -20,7 +20,7 @@
 
 <!-- Start with config files -->
 {{ range $ext := slice "css" "scss" "sass" }}
-	{{- with resources.Match (printf "{%s/,}config/*.%s.tpl" $ext $ext) -}}
+	{{- with resources.Match (printf "{css/,%s/,}config/*.%s.tpl" $ext $ext) -}}
 		{{ $path := printf "config.%s" $ext }}
 
 		<!-- Execute as template so we can load style options. -->
@@ -30,7 +30,7 @@
 		<!-- Save to scratch. -->
 		{{ $configs.Set (print "." $ext) $config }}
 	{{ else }}
-		{{- with resources.Match (printf "{%s/,}config/*.%s" $ext $ext) -}}
+		{{- with resources.Match (printf "{css/,%s/,}config/*.%s" $ext $ext) -}}
 			<!-- Save to scratch. -->
 			{{ $configs.Set (print "." $ext) $config }}
 		{{ end }}
