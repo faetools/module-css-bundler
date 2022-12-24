@@ -4,3 +4,5 @@ module:
     - path: github.com/faetools/module-css-bundler
 build:
   writeStats: true
+# params:
+#   skipPostCSS: true
