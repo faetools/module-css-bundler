@@ -218,7 +218,8 @@
 	{{ if and $bundle (gt (len $bundle.Content) 0) }}
 		{{/*
 			NOTE: Minification removes comments and unnecessary whitespace
-			but /*! ... */ is kept which usually contains the license.
+			but comments starting with an exclamation mark
+			are kept which usually contains the license.
 			See https://github.com/tdewolff/minify#css for more details.
 		*/}}
 		{{ $bundle = $bundle | minify | resources.Fingerprint "md5" }}
