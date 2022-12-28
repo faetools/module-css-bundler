@@ -216,6 +216,11 @@
 
 	<!-- Check if CSS was fully purged, only minify and set in scratch if not. -->
 	{{ if and $bundle (gt (len $bundle.Content) 0) }}
+		{{/*
+			NOTE: Minification removes comments and unnecessary whitespace
+			but /*! ... */ is kept which usually contains the license.
+			See https://github.com/tdewolff/minify#css for more details.
+		*/}}
 		{{ $bundle = $bundle | minify | resources.Fingerprint "md5" }}
 
 		<!-- Get all URLs contained in the bundle. -->
