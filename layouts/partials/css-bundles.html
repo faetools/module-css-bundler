@@ -21,7 +21,7 @@
 <!-- Start with config files -->
 {{ range $ext := slice "css" "scss" "sass" }}
 	{{- with resources.Match (printf "{%s/,css/,}config/*.%s.tpl" $ext $ext) -}}
-		{{ $path := printf "config.%s" $ext }}
+		{{ $path := printf "config.%s.%s" site.Language $ext }}
 
 		<!-- Execute as template so we can load style options. -->
 		{{ $config := . | resources.Concat $path | resources.ExecuteAsTemplate $path site }}
@@ -132,18 +132,26 @@
 		{{ $path := .Key }}
 		{{ $style := . }}
 
-		{{ if eq ".tpl" (path.Ext $path) }}
+		{{ $isTemplate := eq ".tpl" (path.Ext $path) }}
+		{{ $hasTemplates = $hasTemplates | or $isTemplate }}
+
+		{{/*
+			Add the language to the path if this or the config file is a template
+			so we can have different styles for different languages.
+		*/}}
+		{{ if $hasTemplates }}
 			<!--
-				Transform foo.css.tpl into foo-en.css.
+				Transform foo.css.tpl (or foo.css with a template config) into foo-en.css.
 				This ensures the template is execute once per website.
 			-->
 			{{ $path = $path | strings.TrimSuffix ".tpl" }}
 			{{ $ext := path.Ext $path }}
 			{{ $path = printf "%s-%s%s" (strings.TrimSuffix $ext $path) site.Language $ext }}
+		{{ end }}
 
+		{{ if $isTemplate }}
 			<!-- Execute as template so we can load style options. -->
 			{{ $style = $style | resources.ExecuteAsTemplate $path site }}
-			{{ $hasTemplates = true }}
 		{{ end }}
 
 		<!-- Prepend the config related to the file type. -->
