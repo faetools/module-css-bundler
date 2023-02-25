@@ -241,7 +241,7 @@
 			are kept which usually contains the license.
 			See https://github.com/tdewolff/minify#css for more details.
 		*/}}
-		{{ $bundle = $bundle | minify | resources.Fingerprint "sha512" }}
+		{{ $bundle = $bundle | minify | resources.Fingerprint "md5" }}
 
 		<!-- Get all URLs contained in the bundle. -->
 		{{ $urls := slice }}
