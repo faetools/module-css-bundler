@@ -42,7 +42,7 @@
 	<link rel="stylesheet"
 		{{ if $hasPrint }} media="screen"{{ end }}
 		href="{{ .RelPermalink }}"
-		integrity="{{ .Data.Integrity }}">
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
 {{ end }}{{ end }}
 
 
@@ -51,7 +51,7 @@
 	<link rel="stylesheet"
 		media="screen and (min-width: {{ $min }})"
 		href="{{ .RelPermalink }}"
-		integrity="{{ .Data.Integrity }}">
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
 {{ end }}{{ end }}
 
 {{ range $pageBundles.Get "desktop" }}{{ with index . "bundle" }}
@@ -59,14 +59,14 @@
 	<link rel="stylesheet"
 		media="screen and (min-width: {{ $min }})"
 		href="{{ .RelPermalink }}"
-		integrity="{{ .Data.Integrity }}">
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
 {{ end }}{{ end }}
 
 {{ range $pageBundles.Get "print" }}{{ with index . "bundle" }}
 	<link rel="stylesheet"
 		media="print"
 		href="{{ .RelPermalink }}"
-		integrity="{{ .Data.Integrity }}">
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
 {{ end }}{{ end }}
 
 {{ range $pageBundles.Get "noscript" }}{{ with index . "bundle" }}
@@ -74,7 +74,7 @@
 		<link rel="stylesheet"
 		media="print"
 		href="{{ .RelPermalink }}"
-		integrity="{{ .Data.Integrity }}">
+		{{ printf "integrity=%q" .Data.Integrity | safeHTMLAttr }}>
 	</noscript>
 {{ end }}{{ end }}
 
