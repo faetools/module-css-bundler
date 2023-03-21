@@ -237,8 +237,8 @@
 		<!--
 			Check if any variables weren't resolved.
 		-->
-		{{ range findRE `\$[\w-]+` $c }}
-			{{ warnf "found unresolved variable in %s: %s" $bundle.Key . }}
+		{{ range findRESubmatch `.*(\$[\w-]+).*` $c }}
+			{{ warnf "found unresolved variable in %s: %s\n%s" $bundle.Key (index . 1) (index . 0) }}
 		{{ end }}
 	{{ end }}
 
