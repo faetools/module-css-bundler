@@ -132,9 +132,12 @@
 	*/}}
 
 	{{/* Makes files unique and sort them by key. */}}
-	{{ $files = sort (uniq $files) "Key" }}
-
+	{{ $s := newScratch }}
 	{{ range $files }}
+		{{ $s.SetInMap "files" .Key . }}
+	{{ end }}
+
+	{{ range $s.GetSortedMapValues "files" }}
 		{{ $path := .Key }}
 		{{ $style := . }}
 
