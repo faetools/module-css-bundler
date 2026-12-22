@@ -4,7 +4,8 @@ of each medium followed by those of the shortcodes the page uses: main,
 preloaded and, where there is a print bundle, for screens only; dark, for a
 dark color scheme; tablet and desktop, from the widths of the site's
 Style.MinTablet and Style.MinDesktop parameters, 600px and 900px by default;
-print; and noscript, in a noscript element, for print.
+print; and noscript, for all media, in a noscript element, so only where
+scripts are off.
 
 . page.Page
 */ -}}
@@ -105,7 +106,6 @@ print; and noscript, in a noscript element, for print.
 	{{- with index . "bundle" }}
 		<noscript>
 			<link rel="stylesheet"
-				media="print"
 				href="{{ .RelPermalink }}"
 				{{ with .Data.Integrity }}integrity="{{ . }}"{{ end }}>
 		</noscript>
