@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>Special Page | Example CSS Bundler Site</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="preload" href="/m.en.min.{hash}.css" as="style"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			href="/m.en.min.{hash}.css"
+			integrity="{integrity}">
+		<link rel="preload" href="/m.en-singleuse.min.{hash}.css" as="style"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			href="/m.en-singleuse.min.{hash}.css"
+			integrity="{integrity}">
+		<link rel="preload" href="/m.en-singleuse.min.{hash}.css" as="style"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			href="/m.en-singleuse.min.{hash}.css"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			media="screen and (min-width: 600px)"
+			href="/t.en.min.{hash}.css"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			media="screen and (min-width: 900px)"
+			href="/d.en-singleuse.min.{hash}.css"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			media="screen and (min-width: 900px)"
+			href="/d.en-singleuse.min.{hash}.css"
+			integrity="{integrity}">
+		<noscript>
+			<link rel="stylesheet"
+				href="/n.en.min.{hash}.css"
+				integrity="{integrity}">
+		</noscript>
+	</head>
+	<header>
+			<a href="https://example.org/" class="title">Example CSS Bundler Site</a>
+	</header>
+<article>
+	<header>
+		<h1>Special Page</h1>
+	</header>
+	<p>This is a <mark class="only-on-this-page">special shortcode</mark> because it&rsquo;s only used once.</p>
+</article>
+</html>

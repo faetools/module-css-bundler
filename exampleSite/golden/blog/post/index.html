@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>A blog post | Example CSS Bundler Site</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="preload" href="/m.en.min.{hash}.css" as="style"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			href="/m.en.min.{hash}.css"
+			integrity="{integrity}">
+		<link rel="stylesheet"
+			media="screen and (min-width: 600px)"
+			href="/t.en.min.{hash}.css"
+			integrity="{integrity}">
+		<noscript>
+			<link rel="stylesheet"
+				href="/n.en.min.{hash}.css"
+				integrity="{integrity}">
+		</noscript>
+	</head>
+	<header>
+			<a href="https://example.org/" class="title">Example CSS Bundler Site</a>
+	</header>
+<article>
+	<header>
+		<h1>A blog post</h1>
+	</header>
+	<p>This <mark class="shortcode">is</mark> a <mark class="shortcode">red word</mark>.</p>
+</article>
+</html>
