@@ -3,23 +3,50 @@
 
 [![Template Reference](https://img.shields.io/badge/reference-templates-blue)](docs/reference.md) ![Template Coverage](https://img.shields.io/badge/template_coverage-100%25-brightgreen) [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-The npm modules were installed using this script:
+<h3 align="center">One small stylesheet out of all of a Hugo site's styles</h3>
 
-```bash
-npm install postcss-cli
-npm install postcss-css-variables
-npm install postcss-contrast
-npm install @fullhuman/postcss-purgecss
-npm install postcss-font-magician
-npm install cssnano
-npm install cssnano-preset-advanced
+A Hugo module that bundles every CSS, Sass and SCSS file among the assets of a site and of the modules it imports. It runs each bundle through [PostCSS](https://postcss.org), which drops the rules no page needs, adds the fonts, and makes the rest as small as it can. Files for dark mode, tablets, desktops, print and pages without scripts get bundles of their own, and so do those of a shortcode that a single page uses.
+
+## Usage
+
+Import the module in the site's configuration, and have Hugo write down which tags, classes and ids the pages use, as PostCSS keeps the rules for these alone:
+
+```yaml
+module:
+  imports:
+    - path: github.com/faetools/module-css-bundler
+build:
+  writeStats: true
 ```
 
-Every site using this must run this script before building.
+Then render the `head/css` partial in the head of the site's base layout:
+
+```go-html-template
+{{ partial "head/css" . }}
+```
+
+The build needs [Dart Sass](https://sass-lang.com/dart-sass/) and the npm packages of [`package.json`](package.json). Copy that file into the site and run `npm install` before the first build.
+
+### Where styles go
+
+A file is bundled where its name does not start with an underscore and it lies in `assets/`, by itself or in one of these folders, any of which may be within `css/`, `scss/` or `sass/`:
+
+- `dark/`, `tablet/`, `desktop/`, `print/` and `noscript/`: linked for that medium only. Tablets start at 600px and desktops at 900px, unless the site's `style.minTablet` and `style.minDesktop` parameters say otherwise.
+- a folder named after a shortcode, or `shortcodes/` and one in it: left out where no page uses the shortcode.
+- `config/` and `mixins/`: put before every file of the same type, for colours and other variables.
+
+Files come in the order of their names. One with a further `.tpl` extension, such as `main.scss.tpl`, is a template that gets the site.
+
+### What PostCSS leaves alone
+
+List tags, classes and ids that only scripts add in a `postcss-whitelist.json` in the site, in the form of Hugo's `hugo_stats.json`, or their rules are dropped. [The example site](exampleSite/postcss-whitelist.json) has one.
+
+`contrast(#fbf3db)` becomes black or white, whichever is easier to read on the colour. It takes colours as `#rrggbb` only.
 
 ## Additional Information
 
 - [**Template Reference**](docs/reference.md): the partials, shortcodes and render hooks, as their contracts document them.
+- [**Roadmap**](docs/roadmap.md): what is planned and not yet done.
 
 ## Contributing
 
