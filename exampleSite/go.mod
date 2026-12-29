@@ -1,4 +1,4 @@
-module github.com/faetools/theme-minimal/exampleSite
+module github.com/faetools/module-css-bundler/exampleSite
 
 go 1.23.2
 
